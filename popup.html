@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hazel VS Komichi</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+
+  <body data-camp="komichi">
+    <main class="faction-card">
+      <header class="card-header">
+        <p class="story-line" aria-live="polite">
+          <strong id="story-cn">我这里刚好四点</strong>
+          <span id="story-en">It's Exactly Four O'Clock Here.</span>
+        </p>
+
+        <h1 id="camp-title" tabindex="0" title="单击切换角色">
+          <span class="camp-name-cn">四时小路</span> <span class="camp-name-en">Komichi</span>
+        </h1>
+
+        <div id="camp-picker" class="camp-picker" role="listbox" aria-label="选择角色" hidden>
+          <button class="camp-choice" type="button" role="option" data-camp="hazel">
+            <span class="choice-dot" aria-hidden="true"></span>
+            <span>灰泽满 Hazel</span>
+          </button>
+          <button class="camp-choice" type="button" role="option" data-camp="komichi">
+            <span class="choice-dot" aria-hidden="true"></span>
+            <span>四时小路 Komichi</span>
+          </button>
+        </div>
+      </header>
+
+      <section id="readout" class="readout" aria-live="polite">
+        <strong id="primary-value" class="primary-value">--.--°W</strong>
+        <span id="secondary-value" class="secondary-value">正在匹配城市…</span>
+      </section>
+
+      <img
+        id="hazel-portrait"
+        class="camp-portrait hazel-portrait"
+        src="assets/hazel-portrait.png"
+        alt="灰泽满"
+        hidden
+      >
+
+      <img
+        id="komichi-portrait"
+        class="camp-portrait komichi-portrait"
+        src="assets/komichi-portrait.png"
+        alt="四时小路"
+        hidden
+      >
+
+      <footer class="card-footer">
+        <span class="status-copy">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="suffix-copy">发送时自动添加 +</span>
+        </span>
+        <span class="edit-hint">单击名称切换</span>
+      </footer>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

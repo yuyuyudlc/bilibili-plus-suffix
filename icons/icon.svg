@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">B站阵营后缀图标</title>
+  <desc id="desc">由多个红色和黑色加号、灰色和浅绿色减号组成的图标</desc>
+
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="#f5f5f2"/>
+  <rect x="4.75" y="4.75" width="118.5" height="118.5" rx="25.25" fill="none" stroke="#d8d9d6" stroke-width="1.5"/>
+
+  <!-- 黑色 + -->
+  <g fill="#171719">
+    <rect x="27" y="14" width="6" height="40" rx="2"/>
+    <rect x="10" y="31" width="40" height="6" rx="2"/>
+  </g>
+
+  <!-- 红色 + -->
+  <g fill="#b92c35">
+    <rect x="75" y="10" width="7" height="46" rx="2"/>
+    <rect x="55" y="29.5" width="47" height="7" rx="2"/>
+  </g>
+
+  <!-- 灰色 - -->
+  <rect x="93" y="21" width="26" height="5" rx="2.5" fill="#a9abaa"/>
+
+  <!-- 浅绿色 - -->
+  <rect x="10" y="64" width="35" height="6" rx="3" fill="#91bfa0"/>
+
+  <!-- 中央黑色 + -->
+  <g fill="#171719">
+    <rect x="54" y="50" width="6" height="40" rx="2"/>
+    <rect x="37" y="67" width="40" height="6" rx="2"/>
+  </g>
+
+  <!-- 右侧红色 + -->
+  <g fill="#b92c35">
+    <rect x="98" y="55" width="6" height="36" rx="2"/>
+    <rect x="83" y="70" width="36" height="6" rx="2"/>
+  </g>
+
+  <!-- 底部灰色 - -->
+  <rect x="15" y="102" width="42" height="6" rx="3" fill="#b9bbba"/>
+
+  <!-- 底部浅绿色 - -->
+  <rect x="66" y="101" width="49" height="7" rx="3.5" fill="#91bfa0"/>
+</svg>

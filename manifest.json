@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "Hazel VS Komichi",
+  "version": "0.11.0",
+  "description": "选择阵营，并在 B站发送文字时自动添加对应的后缀。",
+  "permissions": ["storage", "scripting"],
+  "host_permissions": [
+    "*://*.bilibili.com/*",
+    "https://raw.githubusercontent.com/*",
+    "https://nominatim.openstreetmap.org/*"
+  ],
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.bilibili.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "action": {
+    "default_title": "Hazel VS Komichi",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  }
+}
