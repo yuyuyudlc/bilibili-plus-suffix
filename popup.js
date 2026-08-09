@@ -22,6 +22,10 @@ let activeInfoCamp = null;
 let lastCityLookupMinute = null;
 let currentCamp = "komichi";
 let easterEggActive = false;
+let campBeforeEasterEgg = null;
+
+const EASTER_PREVIOUS_CAMP_KEY = "easterPreviousCamp";
+const EASTER_SUFFIX_UNTIL_KEY = "easterSuffixUntil";
 
 const CITY_CACHE_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
 const CITY_DATA_CACHE_KEY = "world-cities-15000-v2";
@@ -335,13 +339,23 @@ function showEasterTitle() {
   const hazelName = document.createElement("span");
   const link = document.createElement("span");
   const komichiName = document.createElement("span");
+  const komichiChineseName = document.createElement("span");
+  const komichiEnglishName = document.createElement("span");
 
   hazelName.className = "easter-name-hazel";
   hazelName.textContent = "灰泽满 Hazel";
   link.className = "easter-name-link";
   link.setAttribute("aria-hidden", "true");
   komichiName.className = "easter-name-komichi";
-  komichiName.textContent = "四时小路 Komichi";
+  komichiChineseName.className = "easter-name-komichi-cn";
+  komichiChineseName.textContent = "四时小路";
+  komichiEnglishName.className = "easter-name-komichi-en";
+  komichiEnglishName.textContent = "Komichi";
+  komichiName.replaceChildren(
+    komichiChineseName,
+    document.createTextNode(" "),
+    komichiEnglishName
+  );
   campTitle.replaceChildren(hazelName, link, komichiName);
 }
 
@@ -360,7 +374,45 @@ function showEasterTime(clock) {
   );
 }
 
-function enterEasterEgg() {
+function getEasterMinuteEnd(date) {
+  return date.getTime() + (60 - date.getSeconds()) * 1000 - date.getMilliseconds();
+}
+
+async function saveEasterSuffixState(selectedCamp, date) {
+  const state = {
+    [EASTER_PREVIOUS_CAMP_KEY]: selectedCamp,
+    [EASTER_SUFFIX_UNTIL_KEY]: getEasterMinuteEnd(date)
+  };
+
+  if (extensionStorage) {
+    await extensionStorage.set(state);
+    return;
+  }
+
+  Object.entries(state).forEach(([key, value]) => {
+    localStorage.setItem(key, String(value));
+  });
+}
+
+async function clearEasterSuffixState() {
+  if (extensionStorage) {
+    await extensionStorage.remove([
+      EASTER_PREVIOUS_CAMP_KEY,
+      EASTER_SUFFIX_UNTIL_KEY
+    ]);
+    return;
+  }
+
+  localStorage.removeItem(EASTER_PREVIOUS_CAMP_KEY);
+  localStorage.removeItem(EASTER_SUFFIX_UNTIL_KEY);
+}
+
+function enterEasterEgg(selectedCamp, date) {
+  if (!easterEggActive) {
+    campBeforeEasterEgg = selectedCamp;
+    void saveEasterSuffixState(selectedCamp, date);
+  }
+
   easterEggActive = true;
   document.body.dataset.easterEgg = "true";
   hazelPortrait.hidden = true;
@@ -370,17 +422,24 @@ function enterEasterEgg() {
   showEasterTitle();
   secondaryValue.textContent = "What Time Is It There? — I'm in Sydney.";
   campInfoElement.title = "悉尼当地时间 04:00：灰泽满与四时小路的时间彩蛋";
+  suffixCopy.textContent = "发送时自动添加 ±";
 }
 
 function exitEasterEgg(selectedCamp) {
-  const camp = camps[selectedCamp];
+  const restoredCamp = camps[campBeforeEasterEgg]
+    ? campBeforeEasterEgg
+    : selectedCamp;
+  const camp = camps[restoredCamp];
   easterEggActive = false;
+  campBeforeEasterEgg = null;
   delete document.body.dataset.easterEgg;
-  hazelPortrait.hidden = selectedCamp !== "hazel";
-  komichiPortrait.hidden = selectedCamp !== "komichi";
+  hazelPortrait.hidden = restoredCamp !== "hazel";
+  komichiPortrait.hidden = restoredCamp !== "komichi";
   storyCn.textContent = camp.storyCn;
   storyEn.textContent = camp.storyEn;
-  showCampTitle(selectedCamp, camp);
+  showCampTitle(restoredCamp, camp);
+  suffixCopy.textContent = `发送时自动添加 ${camp.suffix}`;
+  void clearEasterSuffixState();
 }
 
 async function showOnlineMeridianCity(longitude, lookupVersion) {
@@ -416,7 +475,7 @@ function updateCampInfo(selectedCamp) {
 
   const isEasterTime = sydneyClock.hour === "04" && sydneyClock.minute === "00";
   if (isEasterTime) {
-    if (!easterEggActive || campChanged) enterEasterEgg();
+    if (!easterEggActive) enterEasterEgg(selectedCamp, now);
     showEasterTime(sydneyClock);
     return;
   }
@@ -475,7 +534,7 @@ function render(selectedCamp) {
     storyCn.textContent = camp.storyCn;
     storyEn.textContent = camp.storyEn;
   }
-  suffixCopy.textContent = `发送时自动添加 ${camp.suffix}`;
+  suffixCopy.textContent = `发送时自动添加 ${easterEggActive ? "±" : camp.suffix}`;
   scheduleCampInfoUpdate(currentCamp);
 }
 
@@ -502,6 +561,7 @@ async function saveCamp(selectedCamp) {
 }
 
 function beginTitleEdit() {
+  if (easterEggActive) return;
   campTitle.hidden = true;
   campPicker.hidden = false;
   const activeChoice = campChoices.find((choice) => choice.dataset.camp === currentCamp);

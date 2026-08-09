@@ -19,14 +19,26 @@
 
   // 默认属于四时小路阵营。
   let selectedCamp = "komichi";
+  let easterSuffixUntil = 0;
+
+  const sydneyMinuteFormatter = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Australia/Sydney",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
+  });
 
   // 记录用户最后操作过的输入框。
   // 点击“发送”按钮后，焦点可能已经离开输入框，所以需要记住它。
   let lastEditor = null;
 
   // 从插件存储中读取阵营。
-  chrome.storage.local.get({ selectedCamp: "komichi" }, (result) => {
+  chrome.storage.local.get({
+    selectedCamp: "komichi",
+    easterSuffixUntil: 0
+  }, (result) => {
     selectedCamp = result.selectedCamp;
+    easterSuffixUntil = Number(result.easterSuffixUntil) || 0;
   });
 
   // 用户切换阵营后，已经打开的 B站页面立即更新。
@@ -34,7 +46,24 @@
     if (areaName === "local" && changes.selectedCamp) {
       selectedCamp = changes.selectedCamp.newValue;
     }
+    if (areaName === "local" && changes.easterSuffixUntil) {
+      easterSuffixUntil = Number(changes.easterSuffixUntil.newValue) || 0;
+    }
   });
+
+  function isSydneyEasterTime(date) {
+    return sydneyMinuteFormatter.format(date) === "04:00";
+  }
+
+  function getCurrentSuffix() {
+    const now = new Date();
+    const easterSuffixActive = now.getTime() < easterSuffixUntil ||
+      isSydneyEasterTime(now);
+
+    return easterSuffixActive
+      ? campSuffixes.chaos
+      : campSuffixes[selectedCamp] || campSuffixes.komichi;
+  }
 
   // ----------------------------------------------------------
   // 工具函数 1：判断一个网页元素是不是可以输入文字的框。
@@ -112,7 +141,7 @@
 
     const text = getText(editor);
     const textWithoutEndSpaces = text.trimEnd();
-    const suffix = campSuffixes[selectedCamp] || campSuffixes.komichi;
+    const suffix = getCurrentSuffix();
 
     // 空内容不处理；已经有当前阵营后缀时不重复添加。
     if (textWithoutEndSpaces === "" || textWithoutEndSpaces.endsWith(suffix)) return false;

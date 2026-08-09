@@ -220,6 +220,7 @@ body[data-easter-egg="true"] h1 {
 
 .easter-name-hazel {
   color: #597061;
+  -webkit-text-fill-color: #597061;
 }
 
 .easter-name-link {
@@ -247,6 +248,17 @@ body[data-easter-egg="true"] h1 {
 
 .easter-name-komichi {
   color: #1c1d20;
+  -webkit-text-fill-color: #1c1d20;
+}
+
+.easter-name-komichi-cn {
+  color: #1c1d20;
+  -webkit-text-fill-color: #1c1d20;
+}
+
+.easter-name-komichi-en {
+  color: #b92c35;
+  -webkit-text-fill-color: #b92c35;
 }
 
 body[data-easter-egg="true"] .readout {
